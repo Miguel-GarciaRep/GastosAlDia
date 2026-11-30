@@ -9,10 +9,9 @@ Aplicación de escritorio (Windows Forms) para registrar, consultar, editar y el
 
 | Integrante | Responsabilidad |
 |------------|-----------------|
-| **Integrante 1** | Capa Modelos (`GastosAlDia.Modelos`): Entidades `Gasto`, `CategoriaGasto`, interfaz `IRepositorioGastos`, validaciones de dominio |
-| **Integrante 2** | Capa Datos (`GastosAlDia.Datos`): `GastosAlDiaContext` (EF Core), `RepositorioEf` implementando `IRepositorioGastos`, migración y *seed* de categorías |
-| **Integrante 3** | Capa Servicios (`GastosAlDia.Servicios`): `ServicioGastos` con lógica de negocio y **3 reportes LINQ** |
-| **Integrante 4** | Capa Escritorio (`GastosAlDia`): Windows Forms (`FormPrincipal`, `FormGasto`), validaciones UI con `ErrorProvider`, documentación y README |
+| **Miguel Angel Garcia** | Capa Modelos (`GastosAlDia.Modelos`) + Capa Datos (`GastosAlDia.Datos`): Entidades `Gasto`, `CategoriaGasto`, interfaz `IRepositorioGastos`, validaciones de dominio, `GastosAlDiaContext` (EF Core), `RepositorioEf`, migración y *seed* de categorías |
+| **Esteban Ramirez Verdugo** | Capa Servicios (`GastosAlDia.Servicios`): `ServicioGastos` con lógica de negocio y **3 reportes LINQ** |
+| **David Velasquez Alarcon** | Capa Escritorio (`GastosAlDia`): Windows Forms (`FormPrincipal`, `FormGasto`), validaciones UI con `ErrorProvider`, documentación y README |
 
 ---
 
@@ -20,23 +19,23 @@ Aplicación de escritorio (Windows Forms) para registrar, consultar, editar y el
 
 ```
 ┌─────────────────────┐
-│  GastosAlDia        │  ← Windows Forms (UI)
+│  GastosAlDia        │  ← David Velasquez Alarcon (Windows Forms UI)
 │  (Escritorio)       │
 └─────────┬───────────┘
           │ usa
 ┌─────────▼───────────┐
-│  GastosAlDia.Servicios │  ← Lógica de negocio + Reportes LINQ
+│  GastosAlDia.Servicios │  ← Esteban Ramirez Verdugo (Lógica + Reportes LINQ)
 │  ServicioGastos     │
 └─────────┬───────────┘
           │ usa (interfaz)
 ┌─────────▼───────────┐
-│  GastosAlDia.Datos  │  ← Acceso a datos (EF Core + SQLite)
+│  GastosAlDia.Datos  │  ← Miguel Angel Garcia (EF Core + SQLite)
 │  RepositorioEf      │
 │  GastosAlDiaContext │
 └─────────┬───────────┘
           │ usa
 ┌─────────▼───────────┐
-│  GastosAlDia.Modelos│  ← Entidades + Interfaz repositorio
+│  GastosAlDia.Modelos│  ← Miguel Angel Garcia (Entidades + Interfaz)
 │  Gasto, CategoriaGasto│
 │  IRepositorioGastos │
 └─────────────────────┘
@@ -131,21 +130,21 @@ Al abrir por primera vez, se crea automáticamente `gastosaldia.db` con las 5 ca
 
 ```
 GastosAlDia.sln
-├── GastosAlDia/                 # Capa Escritorio (WinForms)
+├── GastosAlDia/                 # David Velasquez Alarcon - Capa Escritorio (WinForms)
 │   ├── FormPrincipal.cs         # Ventana principal + DataGridView + Reportes
 │   ├── FormGasto.cs             # Formulario registrar/editar + ErrorProvider
 │   ├── Program.cs               # Entry point
 │   └── GastosAlDia.csproj
-├── GastosAlDia.Modelos/         # Capa Modelos
+├── GastosAlDia.Modelos/         # Miguel Angel Garcia - Capa Modelos
 │   ├── Gasto.cs                 # Entidad con validaciones en constructor/setters
 │   ├── CategoriaGasto.cs        # Entidad categoría
 │   ├── IRepositorioGastos.cs    # Interfaz repositorio (inversión de dependencias)
 │   └── GastosAlDia.Modelos.csproj
-├── GastosAlDia.Datos/           # Capa Datos (EF Core)
+├── GastosAlDia.Datos/           # Miguel Angel Garcia - Capa Datos (EF Core)
 │   ├── GastosAlDiaContext.cs    # DbContext SQLite
 │   ├── RepositorioEf.cs         # Implementación IRepositorioGastos + seed
 │   └── GastosAlDia.Datos.csproj
-├── GastosAlDia.Servicios/       # Capa Servicios
+├── GastosAlDia.Servicios/       # Esteban Ramirez Verdugo - Capa Servicios
 │   ├── ServicioGastos.cs        # Lógica negocio + 3 Reportes LINQ
 │   └── GastosAlDia.Servicios.csproj
 ├── README.md                    # Este archivo
