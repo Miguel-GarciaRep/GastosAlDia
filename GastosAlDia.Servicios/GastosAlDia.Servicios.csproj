@@ -9,6 +9,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\GastosAlDia.Modelos\GastosAlDia.Modelos.csproj" />
+    <ProjectReference Include="..\GastosAlDia.Datos\GastosAlDia.Datos.csproj" />
   </ItemGroup>
 
 </Project>
