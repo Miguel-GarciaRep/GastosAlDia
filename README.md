@@ -1,82 +1,180 @@
-# Integrante 3: Ventanas y Documentación
+# Gastos al Día - Aplicación de Control de Gastos
 
-## Responsabilidad
-Implementar la interfaz de usuario (Windows Forms) y mantener la documentación del proyecto.
+## Descripción
+Aplicación de escritorio (Windows Forms) para registrar, consultar, editar y eliminar gastos personales. Desarrollada en **arquitectura por capas** con **Entity Framework Core + SQLite**, siguiendo principios de **encapsulamiento**, **validaciones** y **inversión de dependencias** mediante interfaz de repositorio.
 
-## Archivos incluidos
+---
 
-### GastosAlDia.Escritorio/
-- `FormPrincipal.cs` + `FormPrincipal.Designer.cs` - Ventana principal
-- `FormGasto.cs` + `FormGasto.Designer.cs` - Formulario registrar/editar gasto
-- `Program.cs` - Punto de entrada
-- `GastosAlDia.Escritorio.csproj` - Proyecto Windows Forms (OutputType WinExe)
+## Integrantes
 
-### Documentación (en carpeta raíz del proyecto original)
-- `01_Requerimientos_GastosAlDia.docx` - Documento de requerimientos
-- `02_Cronograma_GastosAlDia.xlsx` - Cronograma en Excel
-- `03_GastosAlDia.fprg` - Diagrama en Flowgorithm
-- `04_Codigo_Flowgorithm_CSharp.cs` - Código generado desde Flowgorithm
-- `05_Afiche_GastosAlDia.pptx` - Afiche del proyecto
-- `boceto_pantalla_app.png` - Boceto de pantallas
-- `captura_diagrama_flowgorithm.png` - Captura del diagrama
+| Integrante | Responsabilidad |
+|------------|-----------------|
+| **Integrante 1** | Capa Modelos (`GastosAlDia.Modelos`): Entidades `Gasto`, `CategoriaGasto`, interfaz `IRepositorioGastos`, validaciones de dominio |
+| **Integrante 2** | Capa Datos (`GastosAlDia.Datos`): `GastosAlDiaContext` (EF Core), `RepositorioEf` implementando `IRepositorioGastos`, migración y *seed* de categorías |
+| **Integrante 3** | Capa Servicios (`GastosAlDia.Servicios`): `ServicioGastos` con lógica de negocio y **3 reportes LINQ** |
+| **Integrante 4** | Capa Escritorio (`GastosAlDia`): Windows Forms (`FormPrincipal`, `FormGasto`), validaciones UI con `ErrorProvider`, documentación y README |
 
-## Qué implementa la UI
+---
 
-### FormPrincipal
-- `DataGridView` (`dgvGastos`) muestra lista de gastos
-- Botones: **Registrar gasto**, **Editar**, **Eliminar**
-- Labels de resumen: **Total por categoría** + **Total mes actual**
-- `DataBindingComplete` oculta columnas técnicas (`CategoriaGastoId`, `CategoriaGasto`) y formatea `Monto` (C2) y `Fecha` (dd/MM/yyyy)
+## Arquitectura en Capas
 
-### FormGasto
-- `txtDescripcion` - Texto obligatorio
-- `numMonto` - Decimal > 0
-- `dtpFecha` - DateTimePicker (formato dd/MM/yyyy, max hoy)
-- `cmbCategoria` - ComboBox bound a `CategoriaGasto` (DisplayMember="Nombre", ValueMember="Id")
-- `ErrorProvider` para validaciones sin cerrar la app
-- Constructor overload: `new FormGasto(categorias)` para nuevo, `new FormGasto(categorias, gastoExistente)` para editar
-
-### Patrón de uso
-```csharp
-// En FormPrincipal
-private readonly ServicioGastos _servicio = new(new RepositorioEf());
-
-// Registrar
-using var form = new FormGasto(_servicio.Categorias());
-if (form.ShowDialog(this) == DialogResult.OK && form.GastoCreado is not null)
-{
-    _servicio.Registrar(form.GastoCreado.Descripcion, form.GastoCreado.Monto, form.GastoCreado.Fecha, form.GastoCreado.CategoriaGastoId);
-    CargarGastos();
-    ActualizarResumenes();
-}
-
-// Editar
-using var form = new FormGasto(_servicio.Categorias(), gastoSeleccionado);
-if (form.ShowDialog(this) == DialogResult.OK && form.GastoCreado is not null)
-{
-    _servicio.Actualizar(form.GastoCreado);
-    CargarGastos();
-    ActualizarResumenes();
-}
+```
+┌─────────────────────┐
+│  GastosAlDia        │  ← Windows Forms (UI)
+│  (Escritorio)       │
+└─────────┬───────────┘
+          │ usa
+┌─────────▼───────────┐
+│  GastosAlDia.Servicios │  ← Lógica de negocio + Reportes LINQ
+│  ServicioGastos     │
+└─────────┬───────────┘
+          │ usa (interfaz)
+┌─────────▼───────────┐
+│  GastosAlDia.Datos  │  ← Acceso a datos (EF Core + SQLite)
+│  RepositorioEf      │
+│  GastosAlDiaContext │
+└─────────┬───────────┘
+          │ usa
+┌─────────▼───────────┐
+│  GastosAlDia.Modelos│  ← Entidades + Interfaz repositorio
+│  Gasto, CategoriaGasto│
+│  IRepositorioGastos │
+└─────────────────────┘
 ```
 
-## Reglas a seguir
-- **Un formulario = 3 archivos** (`.cs`, `.Designer.cs`, `.resx`): solo tú tocas estos
-- **No tocar** Modelos, Datos, ni Servicios
-- `DbContext` **nunca** en formularios (solo `ServicioGastos` + `RepositorioEf`)
-- Validaciones en UI con `ErrorProvider` + try/catch → no cierra la app con datos inválidos
-- Compilar antes de confirmar (`Ctrl+Mayús+B`)
-- Mensajes de commit: `Agrega botón Editar en FormPrincipal`, `Valida categoria obligatoria en FormGasto`, etc.
+---
 
-## Git - Rutina diaria
-1. **Al llegar**: Sincronizar
-2. Trabajar solo en tus archivos
-3. Compilar (`Ctrl+Mayús+B`)
-4. Confirmar con mensaje claro
-5. Sincronizar para enviar
-6. **Al irse**: Sincronizar
+## Tecnologías
+- **.NET 9 / 10** (Windows Forms)
+- **Entity Framework Core 9** + **SQLite** (`Microsoft.EntityFrameworkCore.Sqlite`)
+- **Arquitectura por capas** con inversión de dependencias (`IRepositorioGastos`)
+- **Validaciones** en dominio (excepciones `ArgumentException`) y UI (`ErrorProvider`)
 
-## Documentación a mantener
-- Actualizar `02_Cronograma_GastosAlDia.xlsx` con avances del equipo
-- Verificar que `01_Requerimientos_GastosAlDia.docx` coincida con lo implementado
-- `03_GastosAlDia.fprg` y `05_Afiche_GastosAlDia.pptx` para entrega final
+---
+
+## Base de Datos - Tablas
+
+### `CategoriaGasto`
+| Columna | Tipo | Descripción |
+|---------|------|-------------|
+| `Id` | `INTEGER` PK | Identificador único (autoincremental) |
+| `Nombre` | `TEXT NOT NULL` | Nombre de la categoría (ej. "Alimentación", "Transporte") |
+
+**Datos de ejemplo (seed automático):**
+- Alimentación
+- Transporte
+- Entretenimiento
+- Salud
+- Otros
+
+### `Gasto`
+| Columna | Tipo | Descripción |
+|---------|------|-------------|
+| `Id` | `INTEGER` PK | Identificador único |
+| `Descripcion` | `TEXT NOT NULL` | Descripción del gasto |
+| `Monto` | `REAL NOT NULL` | Importe (> 0) |
+| `Fecha` | `TEXT NOT NULL` | Fecha del gasto (≤ hoy) |
+| `CategoriaGastoId` | `INTEGER FK` | Referencia a `CategoriaGasto.Id` |
+
+**Relación:** `CategoriaGasto 1 ──< N Gasto`
+
+---
+
+## Funcionalidades
+
+| Función | Dónde | Validación |
+|---------|-------|------------|
+| **Registrar gasto** | `FormGasto` (nuevo) | Descripción obligatoria, Monto > 0, Fecha ≤ hoy, Categoría obligatoria |
+| **Consultar gastos** | `FormPrincipal` (DataGridView) | Lista ordenada por fecha descendente |
+| **Editar gasto** | `FormGasto` (carga existente) | Mismas validaciones que registrar |
+| **Eliminar gasto** | `FormPrincipal` | Confirmación antes de borrar |
+| **Reporte: Gastos de hoy** | Panel derecho (`lblHoy`) | LINQ: `Where(g => g.Fecha.Date == DateTime.Today)` |
+| **Reporte: Total por categoría** | Panel derecho (`lstCategorias`) | LINQ: `GroupBy` + `Select` + `OrderByDescending` |
+| **Reporte: Total mes actual** | Panel derecho (`lblTotalMes`) | LINQ: `Where` mes/año actual + `Sum` |
+
+> **La aplicación nunca se cierra por un dato inválido:** todas las operaciones están envueltas en `try/catch` y la UI usa `ErrorProvider` para mostrar errores sin cerrar el formulario.
+
+---
+
+## Cómo Ejecutar
+
+### Requisitos
+- [.NET SDK 9.0+](https://dotnet.microsoft.com/download) (o 10.0 para el proyecto Escritorio)
+- Windows (para Windows Forms)
+
+### Pasos
+```bash
+# 1. Clonar el repositorio
+git clone <url-del-repo>
+cd GastosAlDia
+
+# 2. Restaurar dependencias y compilar
+dotnet build
+
+# 3. Ejecutar la aplicación
+dotnet run --project GastosAlDia/GastosAlDia.csproj
+```
+
+Al abrir por primera vez, se crea automáticamente `gastosaldia.db` con las 5 categorías de ejemplo.
+
+---
+
+## Captura de Pantalla
+
+![Ventana principal](boceto_pantalla_app.png)
+
+*Ventana principal: lista de gastos (izquierda) y panel de resumen con 3 reportes (derecha).*
+
+---
+
+## Estructura del Proyecto
+
+```
+GastosAlDia.sln
+├── GastosAlDia/                 # Capa Escritorio (WinForms)
+│   ├── FormPrincipal.cs         # Ventana principal + DataGridView + Reportes
+│   ├── FormGasto.cs             # Formulario registrar/editar + ErrorProvider
+│   ├── Program.cs               # Entry point
+│   └── GastosAlDia.csproj
+├── GastosAlDia.Modelos/         # Capa Modelos
+│   ├── Gasto.cs                 # Entidad con validaciones en constructor/setters
+│   ├── CategoriaGasto.cs        # Entidad categoría
+│   ├── IRepositorioGastos.cs    # Interfaz repositorio (inversión de dependencias)
+│   └── GastosAlDia.Modelos.csproj
+├── GastosAlDia.Datos/           # Capa Datos (EF Core)
+│   ├── GastosAlDiaContext.cs    # DbContext SQLite
+│   ├── RepositorioEf.cs         # Implementación IRepositorioGastos + seed
+│   └── GastosAlDia.Datos.csproj
+├── GastosAlDia.Servicios/       # Capa Servicios
+│   ├── ServicioGastos.cs        # Lógica negocio + 3 Reportes LINQ
+│   └── GastosAlDia.Servicios.csproj
+├── README.md                    # Este archivo
+├── .gitignore
+├── Directory.Build.props
+└── Documentación/
+    ├── 01_Requerimientos_GastosAlDia.docx
+    ├── 02_Cronograma_GastosAlDia.xlsx
+    ├── 03_GastosAlDia.fprg
+    ├── 04_Codigo_Flowgorithm_CSharp.cs
+    ├── 05_Afiche_GastosAlDia.pptx
+    └── captura_diagrama_flowgorithm.png
+```
+
+---
+
+## Commits Representativos
+
+```text
+b225b95 Modelos y Datos - GastosAlDia
+36eea8c Gastos al día - Servicios
+fa7cb1d Ventas_Y_Documentacion_Gastos_Al_Dia
+68f6060 Merge con Miguel
+de0e13f mergesito
+30dc53f Merge final, proyecto completo
+45d6080 Version terminada, con interfaces, y arreglos a bugs que se presentaron
+```
+
+---
+
+## Licencia
+Proyecto académico - Control de gastos personales.

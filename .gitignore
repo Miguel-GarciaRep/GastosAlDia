@@ -1,0 +1,19 @@
+# Build outputs
+bin/
+obj/
+
+# IDE files
+.vs/
+*.user
+*.suo
+
+# OS files
+Thumbs.db
+Desktop.ini
+
+# Database
+*.db
+*.sqlite
+
+# NuGet
+packages/
