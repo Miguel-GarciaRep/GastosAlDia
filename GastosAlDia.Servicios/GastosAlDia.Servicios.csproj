@@ -1,15 +1,13 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net9.0-windows</TargetFramework>
+    <TargetFramework>net9.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <UseWindowsForms>true</UseWindowsForms>
   </PropertyGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\GastosAlDia.Modelos\GastosAlDia.Modelos.csproj" />
-    <ProjectReference Include="..\GastosAlDia.Datos\GastosAlDia.Datos.csproj" />
   </ItemGroup>
 
 </Project>

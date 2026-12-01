@@ -11,39 +11,45 @@ public class Gasto
 
     public Gasto(string descripcion, decimal monto, DateTime fecha, int categoriaGastoId)
     {
-        if (string.IsNullOrWhiteSpace(descripcion))
-            throw new ArgumentException("La descripción es obligatoria.");
-        if (monto <= 0)
-            throw new ArgumentException("El monto debe ser mayor a cero.");
-        if (fecha > DateTime.Now)
-            throw new ArgumentException("La fecha no puede ser futura.");
-
-        Descripcion = descripcion.Trim();
-        Monto = monto;
-        Fecha = fecha;
-        CategoriaGastoId = categoriaGastoId;
+        Descripcion = ValidarDescripcion(descripcion);
+        Monto = ValidarMonto(monto);
+        Fecha = ValidarFecha(fecha);
+        CategoriaGastoId = ValidarCategoria(categoriaGastoId);
     }
 
-    public void CambiarDescripcion(string descripcion)
+    public void CambiarDescripcion(string descripcion) => Descripcion = ValidarDescripcion(descripcion);
+
+    public void CambiarMonto(decimal monto) => Monto = ValidarMonto(monto);
+
+    public void CambiarFecha(DateTime fecha) => Fecha = ValidarFecha(fecha);
+
+    public void CambiarCategoria(int categoriaGastoId) => CategoriaGastoId = ValidarCategoria(categoriaGastoId);
+
+    private static string ValidarDescripcion(string descripcion)
     {
         if (string.IsNullOrWhiteSpace(descripcion))
             throw new ArgumentException("La descripción es obligatoria.");
-        Descripcion = descripcion.Trim();
+        return descripcion.Trim();
     }
 
-    public void CambiarMonto(decimal monto)
+    private static decimal ValidarMonto(decimal monto)
     {
         if (monto <= 0)
             throw new ArgumentException("El monto debe ser mayor a cero.");
-        Monto = monto;
+        return monto;
     }
 
-    public void CambiarFecha(DateTime fecha)
+    private static DateTime ValidarFecha(DateTime fecha)
     {
         if (fecha > DateTime.Now)
             throw new ArgumentException("La fecha no puede ser futura.");
-        Fecha = fecha;
+        return fecha;
     }
 
-    public void CambiarCategoria(int categoriaGastoId) => CategoriaGastoId = categoriaGastoId;
+    private static int ValidarCategoria(int categoriaGastoId)
+    {
+        if (categoriaGastoId <= 0)
+            throw new ArgumentException("Debes seleccionar una categoría válida.");
+        return categoriaGastoId;
+    }
 }

@@ -12,19 +12,23 @@ public class ServicioGastos
 
     public List<Gasto> Listar() => _repositorio.ObtenerGastos();
 
-    public void Registrar(string descripcion, decimal monto, DateTime fecha, int categoriaGastoId)
-    {
-        if (fecha > DateTime.Now)
-            throw new ArgumentException("La fecha no puede ser futura.");
+    public void Registrar(string descripcion, decimal monto, DateTime fecha, int categoriaGastoId) =>
         _repositorio.Agregar(new Gasto(descripcion, monto, fecha, categoriaGastoId));
-    }
 
-    public void Actualizar(Gasto gasto)
+    public void Editar(Gasto gasto, string descripcion, decimal monto, DateTime fecha, int categoriaGastoId)
     {
-        if (gasto.Fecha > DateTime.Now)
-            throw new ArgumentException("La fecha no puede ser futura.");
+        // Se valida todo con un gasto temporal antes de tocar el original,
+        // para que un error nunca deje el gasto con cambios a medias.
+        _ = new Gasto(descripcion, monto, fecha, categoriaGastoId);
+
+        gasto.CambiarDescripcion(descripcion);
+        gasto.CambiarMonto(monto);
+        gasto.CambiarFecha(fecha);
+        gasto.CambiarCategoria(categoriaGastoId);
         _repositorio.Actualizar(gasto);
     }
+
+    public void Actualizar(Gasto gasto) => _repositorio.Actualizar(gasto);
 
     public void Eliminar(int id) => _repositorio.Eliminar(id);
 
@@ -34,7 +38,7 @@ public class ServicioGastos
 
     // Reporte 2: total por categoría
     public List<ResumenCategoria> TotalPorCategoria() =>
-        _repositorio.ObtenerGastos()
+        Listar()
             .GroupBy(g => g.CategoriaGasto?.Nombre ?? "Sin categoría")
             .Select(grp => new ResumenCategoria(grp.Key, grp.Count(), grp.Sum(g => g.Monto)))
             .OrderByDescending(r => r.Total)

@@ -86,14 +86,7 @@ namespace GastosAlDia
 
             using var form = new FormGasto(_servicio.Categorias(), gasto);
             if (form.ShowDialog(this) != DialogResult.OK) return;
-            Ejecutar(() =>
-            {
-                gasto.CambiarDescripcion(form.Descripcion);
-                gasto.CambiarMonto(form.Monto);
-                gasto.CambiarFecha(form.Fecha);
-                gasto.CambiarCategoria(form.CategoriaId);
-                _servicio.Actualizar(gasto);
-            });
+            Ejecutar(() => _servicio.Editar(gasto, form.Descripcion, form.Monto, form.Fecha, form.CategoriaId));
         }
 
         private void Eliminar()

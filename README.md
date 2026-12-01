@@ -9,10 +9,9 @@ Aplicación de escritorio (Windows Forms) para registrar, consultar, editar y el
 
 | Integrante | Responsabilidad |
 |------------|-----------------|
-| **Miguel Angel Garcia** | Capa Modelos (`GastosAlDia.Modelos`): Entidades `Gasto`, `CategoriaGasto`, interfaz `IRepositorioGastos`, validaciones de dominio |
-| **** | Capa Datos (`GastosAlDia.Datos`): `GastosAlDiaContext` (EF Core), `RepositorioEf` implementando `IRepositorioGastos`, migración y *seed* de categorías |
-| **Integrante 3** | Capa Servicios (`GastosAlDia.Servicios`): `ServicioGastos` con lógica de negocio y **3 reportes LINQ** |
-| **Integrante 4** | Capa Escritorio (`GastosAlDia`): Windows Forms (`FormPrincipal`, `FormGasto`), validaciones UI con `ErrorProvider`, documentación y README |
+| **Miguel Angel Garcia Londoño** | Capa Modelos (`GastosAlDia.Modelos`): entidades `Gasto` y `CategoriaGasto`, interfaz `IRepositorioGastos`, validaciones de dominio. Capa Datos (`GastosAlDia.Datos`): `GastosAlDiaContext` (EF Core), `RepositorioEf` implementando `IRepositorioGastos`, creación de la base y *seed* de categorías |
+| **Esteban Ramirez Verdugo** | Capa Servicios (`GastosAlDia.Servicios`): `ServicioGastos` con lógica de negocio y **3 reportes LINQ** |
+| **David Velasquez Alarcon** | Capa Escritorio (`GastosAlDia`): Windows Forms (`FormPrincipal`, `FormGasto`), validaciones UI con `ErrorProvider`, documentación y diagrama de flujo |
 
 ---
 
@@ -28,24 +27,27 @@ Aplicación de escritorio (Windows Forms) para registrar, consultar, editar y el
 │  GastosAlDia.Servicios │  ← Lógica de negocio + Reportes LINQ
 │  ServicioGastos     │
 └─────────┬───────────┘
-          │ usa (interfaz)
-┌─────────▼───────────┐
-│  GastosAlDia.Datos  │  ← Acceso a datos (EF Core + SQLite)
-│  RepositorioEf      │
-│  GastosAlDiaContext │
-└─────────┬───────────┘
-          │ usa
+          │ usa (solo la interfaz de Modelos)
 ┌─────────▼───────────┐
 │  GastosAlDia.Modelos│  ← Entidades + Interfaz repositorio
 │  Gasto, CategoriaGasto│
 │  IRepositorioGastos │
+└─────────▲───────────┘
+          │ implementa la interfaz
+┌─────────┴───────────┐
+│  GastosAlDia.Datos  │  ← Acceso a datos (EF Core + SQLite)
+│  RepositorioEf      │
+│  GastosAlDiaContext │
 └─────────────────────┘
+
+La interfaz de escritorio ensambla las capas: crea RepositorioEf (Datos)
+y se lo entrega a ServicioGastos (Servicios).
 ```
 
 ---
 
 ## Tecnologías
-- **.NET 9 / 10** (Windows Forms)
+- **.NET 9** (Windows Forms en la capa de escritorio; las demás capas son bibliotecas `net9.0`)
 - **Entity Framework Core 9** + **SQLite** (`Microsoft.EntityFrameworkCore.Sqlite`)
 - **Arquitectura por capas** con inversión de dependencias (`IRepositorioGastos`)
 - **Validaciones** en dominio (excepciones `ArgumentException`) y UI (`ErrorProvider`)
@@ -72,7 +74,7 @@ Aplicación de escritorio (Windows Forms) para registrar, consultar, editar y el
 |---------|------|-------------|
 | `Id` | `INTEGER` PK | Identificador único |
 | `Descripcion` | `TEXT NOT NULL` | Descripción del gasto |
-| `Monto` | `REAL NOT NULL` | Importe (> 0) |
+| `Monto` | `TEXT NOT NULL` | Importe (> 0). Se maneja como `decimal` en C#; SQLite no tiene tipo decimal y EF Core lo guarda como texto |
 | `Fecha` | `TEXT NOT NULL` | Fecha del gasto (≤ hoy) |
 | `CategoriaGastoId` | `INTEGER FK` | Referencia a `CategoriaGasto.Id` |
 
@@ -84,7 +86,7 @@ Aplicación de escritorio (Windows Forms) para registrar, consultar, editar y el
 
 | Función | Dónde | Validación |
 |---------|-------|------------|
-| **Registrar gasto** | `FormGasto` (nuevo) | Descripción obligatoria, Monto > 0, Fecha ≤ hoy, Categoría obligatoria |
+| **Registrar gasto** | `FormGasto` (nuevo) | Descripción obligatoria, Monto > 0, Fecha ≤ hoy, Categoría obligatoria (validado en UI y en el modelo `Gasto`) |
 | **Consultar gastos** | `FormPrincipal` (DataGridView) | Lista ordenada por fecha descendente |
 | **Editar gasto** | `FormGasto` (carga existente) | Mismas validaciones que registrar |
 | **Eliminar gasto** | `FormPrincipal` | Confirmación antes de borrar |
@@ -99,7 +101,7 @@ Aplicación de escritorio (Windows Forms) para registrar, consultar, editar y el
 ## Cómo Ejecutar
 
 ### Requisitos
-- [.NET SDK 9.0+](https://dotnet.microsoft.com/download) (o 10.0 para el proyecto Escritorio)
+- [.NET SDK 9.0+](https://dotnet.microsoft.com/download)
 - Windows (para Windows Forms)
 
 ### Pasos
@@ -115,7 +117,7 @@ dotnet build
 dotnet run --project GastosAlDia/GastosAlDia.csproj
 ```
 
-Al abrir por primera vez, se crea automáticamente `gastosaldia.db` con las 5 categorías de ejemplo.
+Al abrir por primera vez, se crea automáticamente `gastosaldia.db` (con `EnsureCreated`, junto al ejecutable) con las 5 categorías de ejemplo. El proyecto no usa migraciones de EF Core.
 
 ---
 
@@ -137,13 +139,13 @@ GastosAlDia.sln
 │   ├── Program.cs               # Entry point
 │   └── GastosAlDia.csproj
 ├── GastosAlDia.Modelos/         # Capa Modelos
-│   ├── Gasto.cs                 # Entidad con validaciones en constructor/setters
-│   ├── CategoriaGasto.cs        # Entidad categoría
+│   ├── Gasto.cs                 # Entidad con validaciones en constructor y métodos Cambiar...
+│   ├── CategoriaGasto.cs        # Entidad categoría (nombre validado)
 │   ├── IRepositorioGastos.cs    # Interfaz repositorio (inversión de dependencias)
 │   └── GastosAlDia.Modelos.csproj
 ├── GastosAlDia.Datos/           # Capa Datos (EF Core)
 │   ├── GastosAlDiaContext.cs    # DbContext SQLite
-│   ├── RepositorioEf.cs         # Implementación IRepositorioGastos + seed
+│   ├── RepositorioEf.cs         # Implementación IRepositorioGastos + seed (EnsureCreated)
 │   └── GastosAlDia.Datos.csproj
 ├── GastosAlDia.Servicios/       # Capa Servicios
 │   ├── ServicioGastos.cs        # Lógica negocio + 3 Reportes LINQ
@@ -151,13 +153,13 @@ GastosAlDia.sln
 ├── README.md                    # Este archivo
 ├── .gitignore
 ├── Directory.Build.props
-└── Documentación/
-    ├── 01_Requerimientos_GastosAlDia.docx
-    ├── 02_Cronograma_GastosAlDia.xlsx
-    ├── 03_GastosAlDia.fprg
-    ├── 04_Codigo_Flowgorithm_CSharp.cs
-    ├── 05_Afiche_GastosAlDia.pptx
-    └── captura_diagrama_flowgorithm.png
+├── 01_Requerimientos_GastosAlDia.docx
+├── 02_Cronograma_GastosAlDia.xlsx
+├── 03_GastosAlDia.fprg
+├── 04_Codigo_Flowgorithm_CSharp.cs
+├── 05_Afiche_GastosAlDia.pptx
+├── boceto_pantalla_app.png
+└── captura_diagrama_flowgorithm.png
 ```
 
 ---
@@ -173,6 +175,11 @@ de0e13f mergesito
 30dc53f Merge final, proyecto completo
 45d6080 Version terminada, con interfaces, y arreglos a bugs que se presentaron
 ```
+
+---
+
+## Nota sobre dependencias
+`Directory.Build.props` suprime el aviso NU1903 (advisory GHSA-2m69-gcr7-jv3q, relacionado con `SQLitePCLRaw.lib.e_sqlite3`, dependencia de EF Core SQLite) para poder compilar. Debe revisarse con `dotnet list package --vulnerable --include-transitive` y retirarse cuando haya una versión corregida compatible.
 
 ---
 

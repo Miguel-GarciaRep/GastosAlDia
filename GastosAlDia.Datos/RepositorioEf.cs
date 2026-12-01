@@ -13,11 +13,11 @@ public class RepositorioEf : IRepositorioGastos
         if (!_db.CategoriasGasto.Any())
         {
             _db.CategoriasGasto.AddRange(
-                new CategoriaGasto { Nombre = "Alimentación" },
-                new CategoriaGasto { Nombre = "Transporte" },
-                new CategoriaGasto { Nombre = "Entretenimiento" },
-                new CategoriaGasto { Nombre = "Salud" },
-                new CategoriaGasto { Nombre = "Otros" });
+                new CategoriaGasto("Alimentación"),
+                new CategoriaGasto("Transporte"),
+                new CategoriaGasto("Entretenimiento"),
+                new CategoriaGasto("Salud"),
+                new CategoriaGasto("Otros"));
             _db.SaveChanges();
         }
     }
